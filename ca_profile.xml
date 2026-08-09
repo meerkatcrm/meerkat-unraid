@@ -1,0 +1,11 @@
+<CommunityApplications>
+  <Profile>
+Unraid Community Applications templates maintained by **fbuchner**.
+
+- **[Meerkat CRM](https://github.com/fbuchner/meerkat-crm)** — a self-hosted personal CRM. Keep track of the people in your life: contacts, relationships, notes, activities and reminders, with a built-in CardDAV server for two-way sync with your phone. SQLite-backed, no cloud, no telemetry.
+
+For bugs and questions please open an issue on the [Meerkat CRM issue tracker](https://github.com/fbuchner/meerkat-crm/issues).
+  </Profile>
+  <Icon>https://raw.githubusercontent.com/fbuchner/meerkat-unraid/main/icon.png</Icon>
+  <WebPage>https://github.com/fbuchner/meerkat-crm</WebPage>
+</CommunityApplications>

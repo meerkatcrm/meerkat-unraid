@@ -1,0 +1,111 @@
+<Container version="2">
+  <Name>meerkat-crm</Name>
+  <Repository>ghcr.io/fbuchner/meerkat-crm:latest</Repository>
+  <Registry>https://github.com/fbuchner/meerkat-crm/pkgs/container/meerkat-crm</Registry>
+  <Network>bridge</Network>
+
+  <!-- Runtime image is Alpine: sh, not bash -->
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+
+  <Icon>https://raw.githubusercontent.com/fbuchner/meerkat-unraid/main/icon.png</Icon>
+
+  <!-- Port refers to the CONTAINER port, not the host port -->
+  <WebUI>http://[IP]:[PORT:8080]</WebUI>
+
+  <Overview>
+    Meerkat CRM is a self-hosted personal CRM, i.e. a digital rolodex for the people in your life.
+
+    Keep track of contacts, group them into circles (friends, family, work), record how they are related to each other, and keep a social-network style timeline of notes and shared activities. Reminders (with optional e-mail notifications) nudge you about birthdays and about staying in touch.
+
+    Features:
+    - Contact management with circles, relationships, photos and custom fields
+    - CardDAV server for two-way contact sync with your phone
+    - Notes, activities and journaling
+    - Recurring reminders with e-mail notification via SMTP or Resend
+    - Calendar sync (CalDAV/ICS) to import activities
+    - Optional single sign-on via OIDC
+    - Multi-user with per-user data isolation
+
+    All data lives in a single SQLite database inside your appdata share. No cloud, no telemetry.
+
+    SETUP: set a JWT_SECRET_KEY of at least 32 characters before first start (the container will not run without it). Then browse to the WebUI and register the first account. You can customize the setup with a variety of environment variables.
+  </Overview>
+
+  <Project>https://github.com/fbuchner/meerkat-crm</Project>
+  <Support>https://github.com/fbuchner/meerkat-crm/issues</Support>
+
+  <TemplateURL>https://raw.githubusercontent.com/fbuchner/meerkat-unraid/main/templates/meerkat-crm.xml</TemplateURL>
+  <ReadMe>https://raw.githubusercontent.com/fbuchner/meerkat-crm/main/README.md</ReadMe>
+
+  <Category>Productivity: Cloud: Tools:Utilities</Category>
+
+  <ExtraSearchTerms>crm contacts address book personal relationship manager carddav monica rolodex</ExtraSearchTerms>
+
+  <Requires>A JWT secret key of 32+ characters. Optional: SMTP or Resend credentials for e-mail reminders.</Requires>
+
+  <Changes>
+### Initial release
+- First Community Applications template for Meerkat CRM.
+  </Changes>
+
+  <Date>2026-08-09</Date>
+
+  <MinVer>6.10</MinVer>
+
+  <License>MIT</License>
+
+  <Screenshot>https://raw.githubusercontent.com/fbuchner/meerkat-crm/main/docs/assets/screengrab.gif</Screenshot>
+
+  <!-- ===================== Port ===================== -->
+  <Config Name="WebUI Port" Target="8080" Default="7300" Mode="tcp" Description="Host port for the Meerkat CRM web interface." Type="Port" Display="always" Required="true" Mask="false">7300</Config>
+
+  <!-- ===================== Paths ===================== -->
+  <Config Name="Data" Target="/app/data" Default="/mnt/user/appdata/meerkat-crm/data" Mode="rw" Description="SQLite database and application data. Back this up." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/meerkat-crm/data</Config>
+  <Config Name="Photos" Target="/app/static/photos" Default="/mnt/user/appdata/meerkat-crm/photos" Mode="rw" Description="Uploaded contact profile photos. Back this up." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/meerkat-crm/photos</Config>
+
+  <!-- ===================== Required variables ===================== -->
+  <Config Name="JWT Secret Key" Target="JWT_SECRET_KEY" Default="" Description="REQUIRED. Secret used to sign login tokens. Minimum 32 characters, random. Changing it logs everyone out and invalidates stored calendar passwords." Type="Variable" Display="always" Required="true" Mask="true"/>
+  <Config Name="Frontend URL" Target="FRONTEND_URL" Default="*" Description="Origin allowed by CORS. Leave as * for LAN-only use, or set the exact public URL (e.g. https://crm.example.com) when exposing via reverse proxy." Type="Variable" Display="always" Required="true" Mask="false">*</Config>
+
+  <!-- ===================== Common options ===================== -->
+  <Config Name="Timezone" Target="TZ" Default="Europe/Berlin" Description="IANA timezone for the container, e.g. Europe/Berlin or America/New_York." Type="Variable" Display="always" Required="false" Mask="false">Europe/Berlin</Config>
+  <Config Name="CardDAV Server" Target="CARDDAV_ENABLED" Default="true" Description="Enable the built-in CardDAV server so phones can sync contacts two-way. true or false." Type="Variable" Display="always" Required="false" Mask="false">true</Config>
+  <Config Name="Disable Registration" Target="DISABLE_REGISTRATION" Default="false" Description="Set to true after creating your accounts to block new sign-ups." Type="Variable" Display="always" Required="false" Mask="false">false</Config>
+  <Config Name="Cookie Secure" Target="COOKIE_SECURE" Default="false" Description="Set to true when serving over HTTPS through a reverse proxy." Type="Variable" Display="always" Required="false" Mask="false">false</Config>
+
+  <!-- ===================== Reminders ===================== -->
+  <Config Name="Reminder Time" Target="REMINDER_TIME" Default="06:00" Description="Time of day reminder e-mails are sent, HH:MM in 24-hour format." Type="Variable" Display="advanced" Required="false" Mask="false">06:00</Config>
+  <Config Name="Reminder Timezone" Target="REMINDER_TIMEZONE" Default="UTC" Description="IANA timezone used to schedule reminders, e.g. Europe/Berlin." Type="Variable" Display="advanced" Required="false" Mask="false">UTC</Config>
+
+  <!-- ===================== E-mail: SMTP ===================== -->
+  <Config Name="SMTP Host" Target="SMTP_HOST" Default="" Description="SMTP server hostname. Leave empty to disable SMTP e-mail." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="SMTP Port" Target="SMTP_PORT" Default="587" Description="587 for STARTTLS, 465 with SMTP Use TLS enabled." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="SMTP Username" Target="SMTP_USERNAME" Default="" Description="Leave empty for an unauthenticated relay." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="SMTP Password" Target="SMTP_PASSWORD" Default="" Description="SMTP password." Type="Variable" Display="advanced" Required="false" Mask="true"/>
+  <Config Name="SMTP From Address" Target="SMTP_FROM_EMAIL" Default="" Description="Sender address for reminder e-mails." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="SMTP Use TLS" Target="SMTP_USE_TLS" Default="false" Description="true = implicit TLS (port 465). false = plaintext or STARTTLS." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+
+  <!-- ===================== E-mail: Resend ===================== -->
+  <Config Name="Resend API Key" Target="RESEND_API_KEY" Default="" Description="Optional alternative to SMTP, see https://resend.com. If both are configured, mail is sent through both." Type="Variable" Display="advanced" Required="false" Mask="true"/>
+  <Config Name="Resend From Address" Target="RESEND_FROM_EMAIL" Default="" Description="Verified sender address for Resend." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+
+  <!-- ===================== Single sign-on (OIDC) ===================== -->
+  <Config Name="OIDC Provider URL" Target="OIDC_PROVIDER_URL" Default="" Description="Issuer URL of your OIDC provider. Register &lt;your-url&gt;/api/v1/auth/oidc/callback as the redirect URI. All three OIDC fields must be set to enable SSO." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="OIDC Client ID" Target="OIDC_CLIENT_ID" Default="" Description="OIDC client ID." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="OIDC Client Secret" Target="OIDC_CLIENT_SECRET" Default="" Description="OIDC client secret." Type="Variable" Display="advanced" Required="false" Mask="true"/>
+  <Config Name="OIDC Auto Provision" Target="OIDC_AUTO_PROVISION" Default="false" Description="Create an account automatically on first SSO login." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="OIDC Trust Email" Target="OIDC_TRUST_EMAIL" Default="false" Description="Accept e-mail claims without email_verified=true. Only enable for a provider you control." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+
+  <!-- ===================== Calendar sync ===================== -->
+  <Config Name="CalDAV Sync Interval" Target="CALDAV_SYNC_INTERVAL_HOURS" Default="6" Description="Hours between calendar sync runs." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="CalDAV Block Private URLs" Target="CALDAV_BLOCK_PRIVATE_URLS" Default="false" Description="Block calendar URLs pointing at private or loopback addresses. Keep false to sync calendars on your LAN." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="Webhook Block Private URLs" Target="WEBHOOK_BLOCK_PRIVATE_URLS" Default="false" Description="Block outgoing webhooks to private IP ranges. Keep false to reach services on your LAN." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+
+  <!-- ===================== Misc ===================== -->
+  <Config Name="JWT Expiry Hours" Target="JWT_EXPIRY_HOURS" Default="96" Description="How long a login stays valid, in hours." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="Log Level" Target="LOG_LEVEL" Default="info" Description="debug, info, warn or error." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="PUID" Target="PUID" Default="99" Description="User ID owning files in the mounted volumes. 99 = nobody on Unraid." Type="Variable" Display="advanced" Required="false" Mask="false">99</Config>
+  <Config Name="PGID" Target="PGID" Default="100" Description="Group ID owning files in the mounted volumes. 100 = users on Unraid." Type="Variable" Display="advanced" Required="false" Mask="false">100</Config>
+
+</Container>
