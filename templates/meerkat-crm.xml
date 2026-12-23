@@ -1,14 +1,14 @@
 <Container version="2">
   <Name>meerkat-crm</Name>
-  <Repository>ghcr.io/fbuchner/meerkat-crm:latest</Repository>
-  <Registry>https://github.com/fbuchner/meerkat-crm/pkgs/container/meerkat-crm</Registry>
+  <Repository>ghcr.io/meerkatcrm/meerkat-crm:latest</Repository>
+  <Registry>https://github.com/meerkatcrm/meerkat-crm/pkgs/container/meerkat-crm</Registry>
   <Network>bridge</Network>
 
   <!-- Runtime image is Alpine: sh, not bash -->
   <Shell>sh</Shell>
   <Privileged>false</Privileged>
 
-  <Icon>https://raw.githubusercontent.com/fbuchner/meerkat-unraid/main/icon.png</Icon>
+  <Icon>https://raw.githubusercontent.com/meerkatcrm/meerkat-unraid/main/icon.png</Icon>
 
   <!-- Port refers to the CONTAINER port, not the host port -->
   <WebUI>http://[IP]:[PORT:8080]</WebUI>
@@ -32,11 +32,11 @@
     SETUP: set a JWT_SECRET_KEY of at least 32 characters before first start (the container will not run without it). Then browse to the WebUI and register the first account. You can customize the setup with a variety of environment variables.
   </Overview>
 
-  <Project>https://github.com/fbuchner/meerkat-crm</Project>
-  <Support>https://github.com/fbuchner/meerkat-crm/issues</Support>
+  <Project>https://github.com/meerkatcrm/meerkat-crm</Project>
+  <Support>https://github.com/meerkatcrm/meerkat-crm/issues</Support>
 
-  <TemplateURL>https://raw.githubusercontent.com/fbuchner/meerkat-unraid/main/templates/meerkat-crm.xml</TemplateURL>
-  <ReadMe>https://raw.githubusercontent.com/fbuchner/meerkat-crm/main/README.md</ReadMe>
+  <TemplateURL>https://raw.githubusercontent.com/meerkatcrm/meerkat-unraid/main/templates/meerkat-crm.xml</TemplateURL>
+  <ReadMe>https://raw.githubusercontent.com/meerkatcrm/meerkat-crm/main/README.md</ReadMe>
 
   <Category>Productivity: Cloud: Tools:Utilities</Category>
 
@@ -55,7 +55,7 @@
 
   <License>MIT</License>
 
-  <Screenshot>https://raw.githubusercontent.com/fbuchner/meerkat-crm/main/docs/assets/screengrab.gif</Screenshot>
+  <Screenshot>https://raw.githubusercontent.com/meerkatcrm/meerkat-crm/main/docs/assets/screengrab.gif</Screenshot>
 
   <!-- ===================== Port ===================== -->
   <Config Name="WebUI Port" Target="8080" Default="7300" Mode="tcp" Description="Host port for the Meerkat CRM web interface." Type="Port" Display="always" Required="true" Mask="false">7300</Config>

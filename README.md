@@ -6,7 +6,7 @@ Community Applications templates maintained by [fbuchner](https://github.com/fbu
 
 | App | Template | Source |
 | --- | --- | --- |
-| Meerkat CRM | [`templates/meerkat-crm.xml`](templates/meerkat-crm.xml) | [fbuchner/meerkat-crm](https://github.com/fbuchner/meerkat-crm) |
+| Meerkat CRM | [`templates/meerkat-crm.xml`](templates/meerkat-crm.xml) | [meerkatcrm/meerkat-crm](https://github.com/meerkatcrm/meerkat-crm) |
 
 ## Meerkat CRM
 
@@ -14,7 +14,7 @@ A self-hosted personal CRM — contacts, circles, relationships, notes, activiti
 reminders, plus a built-in CardDAV server for two-way sync with your phone. Data lives
 in a single SQLite database in your appdata share.
 
-Image: `ghcr.io/fbuchner/meerkat-crm:latest` (linux/amd64 and linux/arm64).
+Image: `ghcr.io/meerkatcrm/meerkat-crm:latest` (linux/amd64 and linux/arm64).
 
 ### Before you start
 
@@ -42,7 +42,7 @@ Back up both mapped paths:
 
 ## Support
 
-Open an issue on [fbuchner/meerkat-crm](https://github.com/fbuchner/meerkat-crm/issues).
+Open an issue on [meerkatcrm/meerkat-crm](https://github.com/meerkatcrm/meerkat-crm/issues).
 
 ## License
 
