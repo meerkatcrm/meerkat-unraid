@@ -73,6 +73,7 @@
   <Config Name="CardDAV Server" Target="CARDDAV_ENABLED" Default="true" Description="Enable the built-in CardDAV server so phones can sync contacts two-way. true or false." Type="Variable" Display="always" Required="false" Mask="false">true</Config>
   <Config Name="Disable Registration" Target="DISABLE_REGISTRATION" Default="false" Description="Set to true after creating your accounts to block new sign-ups." Type="Variable" Display="always" Required="false" Mask="false">false</Config>
   <Config Name="Cookie Secure" Target="COOKIE_SECURE" Default="false" Description="Set to true when serving over HTTPS through a reverse proxy." Type="Variable" Display="always" Required="false" Mask="false">false</Config>
+  <Config Name="Trusted Proxies" Target="TRUSTED_PROXIES" Default="" Description="Set this when a reverse proxy (Nginx Proxy Manager, SWAG, Traefik, a tunnel) is in front of Meerkat: the address the proxy connects from, several separated by commas, ranges as CIDR (for example 172.17.0.1 or 172.16.0.0/12). Without it every visitor seems to come from the proxy, and one client that hits a rate limit blocks everyone. List only your proxies." Type="Variable" Display="always" Required="false" Mask="false"></Config>
 
   <!-- ===================== Reminders ===================== -->
   <Config Name="Reminder Time" Target="REMINDER_TIME" Default="06:00" Description="Time of day reminder e-mails are sent, HH:MM in 24-hour format." Type="Variable" Display="advanced" Required="false" Mask="false">06:00</Config>
