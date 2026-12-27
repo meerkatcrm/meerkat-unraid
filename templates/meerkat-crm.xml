@@ -29,7 +29,7 @@
 
     All data lives in a single SQLite database inside your appdata share. No cloud, no telemetry.
 
-    SETUP: set a JWT_SECRET_KEY of at least 32 characters before first start (the container will not run without it). Then browse to the WebUI and register the first account. You can customize the setup with a variety of environment variables.
+    SETUP: set a JWT_SECRET_KEY of at least 32 characters before first start (the container will not run without it) and an ENCRYPTION_KEY (openssl rand -base64 32). Then browse to the WebUI and register the first account. You can customize the setup with a variety of environment variables.
   </Overview>
 
   <Project>https://github.com/meerkatcrm/meerkat-crm</Project>
@@ -45,11 +45,14 @@
   <Requires>A JWT secret key of 32+ characters. Optional: SMTP or Resend credentials for e-mail reminders.</Requires>
 
   <Changes>
+### 2026-12-25
+- Variables for Meerkat CRM 2.0: Encryption Key, daily backups, trash retention, Prometheus metrics, Block Private URLs, Immich sync interval, OIDC provider name and SSO-only sign-in.
+
 ### Initial release
 - First Community Applications template for Meerkat CRM.
   </Changes>
 
-  <Date>2026-08-09</Date>
+  <Date>2026-12-25</Date>
 
   <MinVer>6.10</MinVer>
 
@@ -65,8 +68,10 @@
   <Config Name="Photos" Target="/app/static/photos" Default="/mnt/user/appdata/meerkat-crm/photos" Mode="rw" Description="Uploaded contact profile photos. Back this up." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/meerkat-crm/photos</Config>
 
   <!-- ===================== Required variables ===================== -->
-  <Config Name="JWT Secret Key" Target="JWT_SECRET_KEY" Default="" Description="REQUIRED. Secret used to sign login tokens. Minimum 32 characters, random. Changing it logs everyone out and invalidates stored calendar passwords." Type="Variable" Display="always" Required="true" Mask="true"/>
+  <Config Name="JWT Secret Key" Target="JWT_SECRET_KEY" Default="" Description="REQUIRED. Secret used to sign login tokens. Minimum 32 characters, random. Changing it logs everyone out. Without an Encryption Key it also makes the stored CardDAV, calendar and Immich credentials unreadable." Type="Variable" Display="always" Required="true" Mask="true"/>
   <Config Name="Frontend URL" Target="FRONTEND_URL" Default="*" Description="Origin allowed by CORS. Leave as * for LAN-only use, or set the exact public URL (e.g. https://crm.example.com) when exposing via reverse proxy." Type="Variable" Display="always" Required="true" Mask="false">*</Config>
+
+  <Config Name="Encryption Key" Target="ENCRYPTION_KEY" Default="" Description="Recommended; a future version will require it. Encrypts the CardDAV and calendar passwords and Immich API keys stored in the database. Generate with: openssl rand -base64 32. Must differ from the JWT Secret Key. Keep a copy with your backups: without it these credentials are lost. Never change it." Type="Variable" Display="always" Required="false" Mask="true"/>
 
   <!-- ===================== Common options ===================== -->
   <Config Name="Timezone" Target="TZ" Default="Europe/Berlin" Description="IANA timezone for the container, e.g. Europe/Berlin or America/New_York." Type="Variable" Display="always" Required="false" Mask="false">Europe/Berlin</Config>
@@ -97,11 +102,27 @@
   <Config Name="OIDC Client Secret" Target="OIDC_CLIENT_SECRET" Default="" Description="OIDC client secret." Type="Variable" Display="advanced" Required="false" Mask="true"/>
   <Config Name="OIDC Auto Provision" Target="OIDC_AUTO_PROVISION" Default="false" Description="Create an account automatically on first SSO login." Type="Variable" Display="advanced" Required="false" Mask="false"/>
   <Config Name="OIDC Trust Email" Target="OIDC_TRUST_EMAIL" Default="false" Description="Accept e-mail claims without email_verified=true. Only enable for a provider you control." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="OIDC Provider Name" Target="OIDC_PROVIDER_NAME" Default="" Description="Name shown on the login button, e.g. Pocket ID gives Login with Pocket ID. Defaults to the host of the OIDC Provider URL." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="Disable Password Login" Target="DISABLE_PASSWORD_LOGIN" Default="false" Description="SSO-only sign-in: true turns off username/password login, password reset and registration. Only takes effect while OIDC is enabled. CardDAV then needs an API token as the password." Type="Variable" Display="advanced" Required="false" Mask="false">false</Config>
 
   <!-- ===================== Calendar sync ===================== -->
   <Config Name="CalDAV Sync Interval" Target="CALDAV_SYNC_INTERVAL_HOURS" Default="6" Description="Hours between calendar sync runs." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="Immich Sync Interval" Target="IMMICH_SYNC_INTERVAL_HOURS" Default="24" Description="Hours between the automatic syncs of Immich connections. Minimum 1." Type="Variable" Display="advanced" Required="false" Mask="false">24</Config>
+  <Config Name="Block Private URLs" Target="BLOCK_PRIVATE_URLS" Default="" Description="One switch for all outgoing requests: true blocks webhooks, calendar and CardDAV sync, the Monica import and Immich from reaching private, loopback and link-local addresses. Recommended with more than one user. Leave empty to reach services on your LAN, or to use the per-feature switches below. When set, it overrides them." Type="Variable" Display="advanced" Required="false" Mask="false"/>
   <Config Name="CalDAV Block Private URLs" Target="CALDAV_BLOCK_PRIVATE_URLS" Default="false" Description="Block calendar URLs pointing at private or loopback addresses. Keep false to sync calendars on your LAN." Type="Variable" Display="advanced" Required="false" Mask="false"/>
   <Config Name="Webhook Block Private URLs" Target="WEBHOOK_BLOCK_PRIVATE_URLS" Default="false" Description="Block outgoing webhooks to private IP ranges. Keep false to reach services on your LAN." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+
+  <!-- ===================== Backups and trash ===================== -->
+  <Config Name="Daily Backup" Target="BACKUP_ENABLED" Default="false" Description="true saves the database and photos as one .tar.gz every day and keeps the newest ones. They take about Backup Retention Count times the size of your data on the same share, so check the free space first and copy them elsewhere too. Administrators can make a backup by hand under Settings, Backups either way." Type="Variable" Display="advanced" Required="false" Mask="false">false</Config>
+  <Config Name="Backup Time" Target="BACKUP_TIME" Default="02:30" Description="Time of day of the daily backup, HH:MM in the Reminder Timezone." Type="Variable" Display="advanced" Required="false" Mask="false">02:30</Config>
+  <Config Name="Backup Retention Count" Target="BACKUP_RETENTION_COUNT" Default="7" Description="Number of backups to keep. Older ones are deleted." Type="Variable" Display="advanced" Required="false" Mask="false">7</Config>
+  <Config Name="Backup Directory" Target="BACKUP_DIR" Default="/app/data/backups" Description="Container path the backups are written to. The default is inside the Data path." Type="Variable" Display="advanced" Required="false" Mask="false">/app/data/backups</Config>
+  <Config Name="Trash Retention Days" Target="TRASH_RETENTION_DAYS" Default="30" Description="Days a deleted contact stays in the trash before it is deleted for good with its notes, reminders, relationships and photos. 0 keeps deleted contacts until you delete them from the trash yourself." Type="Variable" Display="advanced" Required="false" Mask="false">30</Config>
+
+  <!-- ===================== Monitoring ===================== -->
+  <Config Name="Metrics" Target="METRICS_ENABLED" Default="false" Description="true serves Prometheus metrics at /metrics on container port 8081, not on the WebUI port. Map the Metrics Port to reach them." Type="Variable" Display="advanced" Required="false" Mask="false">false</Config>
+  <Config Name="Metrics Token" Target="METRICS_TOKEN" Default="" Description="Bearer token a scraper must send to read /metrics. Recommended when the Metrics Port is mapped." Type="Variable" Display="advanced" Required="false" Mask="true"/>
+  <Config Name="Metrics Port" Target="8081" Default="" Mode="tcp" Description="Host port for Prometheus metrics. Leave empty unless Metrics is true." Type="Port" Display="advanced" Required="false" Mask="false"/>
 
   <!-- ===================== Misc ===================== -->
   <Config Name="JWT Expiry Hours" Target="JWT_EXPIRY_HOURS" Default="96" Description="How long a login stays valid, in hours." Type="Variable" Display="advanced" Required="false" Mask="false"/>
